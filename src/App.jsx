@@ -9,21 +9,28 @@ function App() {
 
   const generateBarcode = () => {
     setError('')
-    if (!isbn) {
+    const cleanIsbn = isbn.replace(/[-\s]/g, '').trim()
+    
+    if (!cleanIsbn) {
       setError('Please enter an ISBN number')
       return
     }
 
+    let format = "EAN13"
+    if (cleanIsbn.length === 10) {
+      format = "CODE128" // Or "ISBN" if using a plugin, but EAN13 is for ISBN-13
+    }
+
     try {
-      JsBarcode(barcodeRef.current, isbn, {
-        format: "ISBN",
+      JsBarcode(barcodeRef.current, cleanIsbn, {
+        format: cleanIsbn.length === 13 ? "EAN13" : "ISBN",
         lineColor: "#000",
         width: 2,
         height: 100,
         displayValue: true
       })
     } catch (err) {
-      setError('Invalid ISBN format. Please check the number.')
+      setError('Invalid ISBN format. Ensure it has 10 or 13 digits.')
     }
   }
 
